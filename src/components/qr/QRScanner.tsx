@@ -1,6 +1,12 @@
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
@@ -23,7 +29,7 @@ export function QRScanner() {
 
     try {
       setIsScanning(true);
-      
+
       qrScannerRef.current = new QrScanner(
         videoRef.current,
         (result) => {
@@ -65,7 +71,8 @@ export function QRScanner() {
     if (!scannedResult || !employeeId) {
       toast({
         title: "Data Tidak Lengkap",
-        description: "Pastikan QR Code telah dipindai dan Employee ID telah diisi",
+        description:
+          "Pastikan QR Code telah dipindai dan Employee ID telah diisi",
         variant: "destructive",
       });
       return;
@@ -99,7 +106,7 @@ export function QRScanner() {
       }
 
       // Check if already attended today
-      const today = new Date().toISOString().split('T')[0];
+      const today = new Date().toISOString().split("T")[0];
       const { data: existingAttendance } = await supabase
         .from("attendance")
         .select("*")
@@ -117,9 +124,11 @@ export function QRScanner() {
       if (existingAttendance) {
         // This is check-out
         if (existingAttendance.check_out_time) {
-          throw new Error("Anda sudah melakukan check-in dan check-out hari ini");
+          throw new Error(
+            "Anda sudah melakukan check-in dan check-out hari ini"
+          );
         }
-        
+
         const { error: updateError } = await supabase
           .from("attendance")
           .update({ check_out_time: now })
@@ -131,23 +140,25 @@ export function QRScanner() {
           ...existingAttendance,
           check_out_time: now,
           employee_name: employee.name,
-          type: "check-out"
+          type: "check-out",
         });
 
         toast({
           title: "Check-out Berhasil",
-          description: `${employee.name} telah check-out pada ${new Date().toLocaleTimeString()}`,
+          description: `${
+            employee.name
+          } telah check-out pada ${new Date().toLocaleTimeString()}`,
           className: "toast-success",
         });
       } else {
         // This is check-in
         attendanceData.check_in_time = now;
-        
+
         // Determine if late
         const workStartTime = new Date();
         workStartTime.setHours(8, 15, 0, 0); // 08:15 with 15 min tolerance
         const currentTime = new Date();
-        
+
         if (currentTime > workStartTime) {
           attendanceData.status = "late";
         } else {
@@ -165,20 +176,24 @@ export function QRScanner() {
         setLastAttendance({
           ...newAttendance,
           employee_name: employee.name,
-          type: "check-in"
+          type: "check-in",
         });
 
         toast({
           title: "Check-in Berhasil",
-          description: `${employee.name} telah check-in pada ${new Date().toLocaleTimeString()}`,
-          className: attendanceData.status === "late" ? "toast-warning" : "toast-success",
+          description: `${
+            employee.name
+          } telah check-in pada ${new Date().toLocaleTimeString()}`,
+          className:
+            attendanceData.status === "late"
+              ? "toast-warning"
+              : "toast-success",
         });
       }
 
       // Reset form
       setScannedResult("");
       setEmployeeId("");
-
     } catch (error: any) {
       toast({
         title: "Error",
@@ -215,9 +230,9 @@ export function QRScanner() {
             <video
               ref={videoRef}
               className="w-full h-64 bg-muted rounded-lg object-cover"
-              style={{ display: isScanning ? 'block' : 'none' }}
+              style={{ display: isScanning ? "block" : "none" }}
             />
-            
+
             {!isScanning && (
               <div className="h-64 bg-muted rounded-lg flex items-center justify-center">
                 <div className="text-center space-y-3">
@@ -231,12 +246,20 @@ export function QRScanner() {
 
             <div className="mt-4 flex gap-2">
               {!isScanning ? (
-                <Button onClick={startScanning} variant="corporate" className="flex-1">
+                <Button
+                  onClick={startScanning}
+                  variant="corporate"
+                  className="flex-1"
+                >
                   <Camera className="w-4 h-4 mr-2" />
                   Mulai Scan
                 </Button>
               ) : (
-                <Button onClick={stopScanning} variant="outline" className="flex-1">
+                <Button
+                  onClick={stopScanning}
+                  variant="outline"
+                  className="flex-1"
+                >
                   <Scan className="w-4 h-4 mr-2" />
                   Stop Scan
                 </Button>
@@ -306,18 +329,23 @@ export function QRScanner() {
               <div className="w-16 h-16 bg-accent rounded-full flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-8 h-8 text-accent-foreground" />
               </div>
-              
+
               <div>
-                <p className="font-semibold text-lg">{lastAttendance.employee_name}</p>
+                <p className="font-semibold text-lg">
+                  {lastAttendance.employee_name}
+                </p>
                 <p className="text-muted-foreground">
-                  {lastAttendance.type === "check-in" ? "Check-in" : "Check-out"} berhasil
+                  {lastAttendance.type === "check-in"
+                    ? "Check-in"
+                    : "Check-out"}{" "}
+                  berhasil
                 </p>
                 <p className="text-sm text-muted-foreground">
                   {new Date(
-                    lastAttendance.type === "check-in" 
-                      ? lastAttendance.check_in_time 
+                    lastAttendance.type === "check-in"
+                      ? lastAttendance.check_in_time
                       : lastAttendance.check_out_time
-                  ).toLocaleString('id-ID')}
+                  ).toLocaleString("id-ID")}
                 </p>
                 {lastAttendance.status === "late" && (
                   <p className="text-warning text-sm font-medium">

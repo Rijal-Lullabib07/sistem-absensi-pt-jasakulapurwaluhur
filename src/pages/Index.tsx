@@ -1,19 +1,25 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
-import { 
-  QrCode, 
-  Shield, 
-  Clock, 
-  BarChart3, 
-  Users, 
+import {
+  QrCode,
+  Shield,
+  Clock,
+  BarChart3,
+  Users,
   Smartphone,
   ArrowRight,
-  CheckCircle2
+  CheckCircle2,
 } from "lucide-react";
 import jasakulaLogo from "@/assets/jasakula-logo.png";
 
@@ -23,10 +29,12 @@ export default function Index() {
 
   useEffect(() => {
     const checkAuth = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       setUser(user);
     };
-    
+
     checkAuth();
   }, []);
 
@@ -34,33 +42,37 @@ export default function Index() {
     {
       icon: QrCode,
       title: "QR Code Scanning",
-      description: "Teknologi QR Code modern untuk absensi yang cepat dan akurat"
+      description:
+        "Teknologi QR Code modern untuk absensi yang cepat dan akurat",
     },
     {
       icon: Clock,
       title: "Real-time Monitoring",
-      description: "Monitoring kehadiran secara real-time dengan notifikasi instant"
+      description:
+        "Monitoring kehadiran secara real-time dengan notifikasi instant",
     },
     {
       icon: BarChart3,
       title: "Analytics Dashboard",
-      description: "Dashboard analytics lengkap dengan laporan dan insights"
+      description: "Dashboard analytics lengkap dengan laporan dan insights",
     },
     {
       icon: Shield,
       title: "Keamanan Tinggi",
-      description: "Sistem keamanan berlapis dengan validasi QR Code terenkripsi"
+      description:
+        "Sistem keamanan berlapis dengan validasi QR Code terenkripsi",
     },
     {
       icon: Users,
       title: "Manajemen Karyawan",
-      description: "Kelola data karyawan dengan mudah dan sistem yang terorganisir"
+      description:
+        "Kelola data karyawan dengan mudah dan sistem yang terorganisir",
     },
     {
       icon: Smartphone,
       title: "Mobile Friendly",
-      description: "Responsive design yang sempurna di semua perangkat"
-    }
+      description: "Responsive design yang sempurna di semua perangkat",
+    },
   ];
 
   const benefits = [
@@ -69,13 +81,13 @@ export default function Index() {
     "Laporan real-time dan akurat",
     "Integrasi dengan sistem payroll",
     "Notifikasi keterlambatan otomatis",
-    "Backup data cloud yang aman"
+    "Backup data cloud yang aman",
   ];
 
   return (
     <div className="min-h-screen bg-gradient-hero flex flex-col">
       <Header user={user} />
-      
+
       <main className="flex-1">
         {/* Hero Section */}
         <section className="container mx-auto px-4 py-20">
@@ -89,32 +101,32 @@ export default function Index() {
                   </span>
                 </h1>
                 <p className="text-xl text-muted-foreground leading-relaxed">
-                  Revolusi sistem kehadiran karyawan dengan teknologi QR Code, 
-                  monitoring real-time, dan analytics yang comprehensive untuk 
+                  Revolusi sistem kehadiran karyawan dengan teknologi QR Code,
+                  monitoring real-time, dan analytics yang comprehensive untuk
                   PT Jasakula Purwa Luhur.
                 </p>
               </div>
 
-            <div className="flex flex-col sm:flex-row gap-4">
-              <Button
-                onClick={() => navigate("/scan")}
-                variant="corporate"
-                className="text-lg px-8 py-4 h-auto"
-              >
-                <QrCode className="w-5 h-5 mr-2" />
-                Mulai Scan QR Code
-                <ArrowRight className="w-5 h-5 ml-2" />
-              </Button>
-              
-              <Button
-                onClick={() => navigate("/login")}
-                variant="corporate-outline"
-                className="text-lg px-8 py-4 h-auto"
-              >
-                <Shield className="w-5 h-5 mr-2" />
-                Login Admin
-              </Button>
-            </div>
+              <div className="flex flex-col sm:flex-row gap-4">
+                <Button
+                  onClick={() => navigate("/scan")}
+                  variant="corporate"
+                  className="text-lg px-8 py-4 h-auto"
+                >
+                  <QrCode className="w-5 h-5 mr-2" />
+                  Mulai Scan QR Code
+                  <ArrowRight className="w-5 h-5 ml-2" />
+                </Button>
+
+                <Button
+                  onClick={() => navigate("/login")}
+                  variant="corporate-outline"
+                  className="text-lg px-8 py-4 h-auto"
+                >
+                  <Shield className="w-5 h-5 mr-2" />
+                  Login Admin
+                </Button>
+              </div>
 
               <div className="flex items-center gap-6 pt-4">
                 <div className="text-center">
@@ -139,7 +151,7 @@ export default function Index() {
                   alt="PT Jasakula Purwa Luhur"
                   className="h-24 w-auto object-contain mx-auto"
                 />
-                
+
                 <div>
                   <h3 className="text-2xl font-bold text-foreground mb-2">
                     PT Jasakula Purwa Luhur
@@ -153,7 +165,9 @@ export default function Index() {
                   <div className="text-center p-4 bg-primary/5 rounded-lg">
                     <Users className="w-8 h-8 text-primary mx-auto mb-2" />
                     <div className="text-2xl font-bold text-primary">500+</div>
-                    <div className="text-sm text-muted-foreground">Karyawan</div>
+                    <div className="text-sm text-muted-foreground">
+                      Karyawan
+                    </div>
                   </div>
                   <div className="text-center p-4 bg-accent/5 rounded-lg">
                     <Clock className="w-8 h-8 text-accent mx-auto mb-2" />
@@ -169,19 +183,19 @@ export default function Index() {
         {/* Features Section */}
         <section className="bg-secondary/30 py-20">
           <div className="container mx-auto px-4">
-          <div className="text-center space-y-4 mb-16">
-            <h2 className="text-4xl font-bold text-foreground">
-              Fitur Unggulan Sistem
-            </h2>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              Teknologi terdepan untuk sistem absensi yang efisien dan modern
-            </p>
-          </div>
+            <div className="text-center space-y-4 mb-16">
+              <h2 className="text-4xl font-bold text-foreground">
+                Fitur Unggulan Sistem
+              </h2>
+              <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+                Teknologi terdepan untuk sistem absensi yang efisien dan modern
+              </p>
+            </div>
 
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
               {features.map((feature, index) => (
-                <Card 
-                  key={index} 
+                <Card
+                  key={index}
                   className="card-corporate group hover:scale-105 transition-all duration-300"
                 >
                   <CardHeader className="text-center">
@@ -211,24 +225,26 @@ export default function Index() {
                     Keunggulan Sistem Kami
                   </h2>
                   <p className="text-xl text-muted-foreground">
-                    Manfaat nyata yang akan Anda rasakan dengan menggunakan 
+                    Manfaat nyata yang akan Anda rasakan dengan menggunakan
                     sistem absensi digital PT Jasakula Purwa Luhur.
                   </p>
                 </div>
 
                 <div className="space-y-4">
                   {benefits.map((benefit, index) => (
-                    <div 
+                    <div
                       key={index}
                       className="flex items-center gap-3 p-3 rounded-lg hover:bg-secondary/30 transition-colors"
                     >
                       <CheckCircle2 className="w-6 h-6 text-accent flex-shrink-0" />
-                      <span className="text-foreground font-medium">{benefit}</span>
+                      <span className="text-foreground font-medium">
+                        {benefit}
+                      </span>
                     </div>
                   ))}
                 </div>
 
-                <Button 
+                <Button
                   onClick={() => navigate("/dashboard")}
                   variant="corporate"
                   className="text-lg px-8 py-4 h-auto"
@@ -243,7 +259,7 @@ export default function Index() {
                   <h3 className="text-2xl font-bold text-center text-foreground">
                     Quick Start
                   </h3>
-                  
+
                   <div className="space-y-4">
                     <div className="flex items-center gap-4 p-4 bg-primary/5 rounded-lg">
                       <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center text-primary-foreground font-bold">
@@ -295,10 +311,10 @@ export default function Index() {
                 Siap Memulai Sistem Absensi Digital?
               </h2>
               <p className="text-xl text-primary-foreground/90">
-                Bergabunglah dengan revolusi digital PT Jasakula Purwa Luhur. 
+                Bergabunglah dengan revolusi digital PT Jasakula Purwa Luhur.
                 Sistem absensi yang lebih efisien, akurat, dan modern.
               </p>
-              
+
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Button
                   onClick={() => navigate("/scan")}
@@ -307,7 +323,7 @@ export default function Index() {
                   <QrCode className="w-5 h-5 mr-2" />
                   Mulai Sekarang
                 </Button>
-                
+
                 <Button
                   onClick={() => navigate("/login")}
                   className="border-2 border-white text-white bg-transparent hover:bg-white hover:text-primary text-lg px-8 py-4 h-auto font-semibold"

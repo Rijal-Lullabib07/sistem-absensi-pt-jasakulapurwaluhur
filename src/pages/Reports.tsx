@@ -3,12 +3,25 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
 import { Download, FileText, Calendar, Filter } from "lucide-react";
 import { format } from "date-fns";
@@ -48,7 +61,9 @@ export default function Reports() {
   }, [attendanceData, startDate, endDate, selectedDepartment]);
 
   const checkAuth = async () => {
-    const { data: { user } } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     if (!user) {
       navigate("/login");
     }
@@ -58,7 +73,8 @@ export default function Reports() {
     try {
       const { data, error } = await supabase
         .from("attendance")
-        .select(`
+        .select(
+          `
           id,
           attendance_date,
           check_in_time,
@@ -71,22 +87,24 @@ export default function Reports() {
             name,
             department
           )
-        `)
+        `
+        )
         .order("attendance_date", { ascending: false });
 
       if (error) throw error;
 
-      const formattedData = data?.map((item: any) => ({
-        id: item.id,
-        employee_id: item.employees?.employee_id || "",
-        employee_name: item.employees?.name || "",
-        employee_department: item.employees?.department || "",
-        attendance_date: item.attendance_date,
-        check_in_time: item.check_in_time,
-        check_out_time: item.check_out_time,
-        status: item.status,
-        notes: item.notes
-      })) || [];
+      const formattedData =
+        data?.map((item: any) => ({
+          id: item.id,
+          employee_id: item.employees?.employee_id || "",
+          employee_name: item.employees?.name || "",
+          employee_department: item.employees?.department || "",
+          attendance_date: item.attendance_date,
+          check_in_time: item.check_in_time,
+          check_out_time: item.check_out_time,
+          status: item.status,
+          notes: item.notes,
+        })) || [];
 
       setAttendanceData(formattedData);
     } catch (error: any) {
@@ -110,7 +128,7 @@ export default function Reports() {
       if (error) throw error;
 
       const uniqueDepartments = Array.from(
-        new Set(data?.map(item => item.department) || [])
+        new Set(data?.map((item) => item.department) || [])
       );
       setDepartments(uniqueDepartments);
     } catch (error: any) {
@@ -123,15 +141,17 @@ export default function Reports() {
 
     // Filter by date range
     if (startDate) {
-      filtered = filtered.filter(item => item.attendance_date >= startDate);
+      filtered = filtered.filter((item) => item.attendance_date >= startDate);
     }
     if (endDate) {
-      filtered = filtered.filter(item => item.attendance_date <= endDate);
+      filtered = filtered.filter((item) => item.attendance_date <= endDate);
     }
 
     // Filter by department
     if (selectedDepartment) {
-      filtered = filtered.filter(item => item.employee_department === selectedDepartment);
+      filtered = filtered.filter(
+        (item) => item.employee_department === selectedDepartment
+      );
     }
 
     setFilteredData(filtered);
@@ -155,34 +175,43 @@ export default function Reports() {
 
     const headers = [
       "Tanggal",
-      "ID Karyawan", 
+      "ID Karyawan",
       "Nama",
       "Departemen",
       "Jam Masuk",
       "Jam Keluar",
       "Status",
-      "Catatan"
+      "Catatan",
     ];
 
     const csvContent = [
       headers.join(","),
-      ...filteredData.map(row => [
-        row.attendance_date,
-        row.employee_id,
-        `"${row.employee_name}"`,
-        `"${row.employee_department}"`,
-        row.check_in_time ? format(new Date(row.check_in_time), "HH:mm:ss") : "",
-        row.check_out_time ? format(new Date(row.check_out_time), "HH:mm:ss") : "",
-        row.status,
-        row.notes ? `"${row.notes}"` : ""
-      ].join(","))
+      ...filteredData.map((row) =>
+        [
+          row.attendance_date,
+          row.employee_id,
+          `"${row.employee_name}"`,
+          `"${row.employee_department}"`,
+          row.check_in_time
+            ? format(new Date(row.check_in_time), "HH:mm:ss")
+            : "",
+          row.check_out_time
+            ? format(new Date(row.check_out_time), "HH:mm:ss")
+            : "",
+          row.status,
+          row.notes ? `"${row.notes}"` : "",
+        ].join(",")
+      ),
     ].join("\\n");
 
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const link = document.createElement("a");
     const url = URL.createObjectURL(blob);
     link.setAttribute("href", url);
-    link.setAttribute("download", `laporan_absensi_${format(new Date(), "yyyy-MM-dd")}.csv`);
+    link.setAttribute(
+      "download",
+      `laporan_absensi_${format(new Date(), "yyyy-MM-dd")}.csv`
+    );
     link.style.visibility = "hidden";
     document.body.appendChild(link);
     link.click();
@@ -195,20 +224,23 @@ export default function Reports() {
   };
 
   const getStatusBadge = (status: string) => {
-    const variants: Record<string, "default" | "destructive" | "outline" | "secondary"> = {
+    const variants: Record<
+      string,
+      "default" | "destructive" | "outline" | "secondary"
+    > = {
       present: "default",
       late: "secondary",
       absent: "destructive",
       sick: "outline",
-      permission: "outline"
+      permission: "outline",
     };
 
     const labels: Record<string, string> = {
       present: "Hadir",
-      late: "Terlambat", 
+      late: "Terlambat",
       absent: "Tidak Hadir",
       sick: "Sakit",
-      permission: "Izin"
+      permission: "Izin",
     };
 
     return (
@@ -220,9 +252,13 @@ export default function Reports() {
 
   const getStatistics = () => {
     const total = filteredData.length;
-    const present = filteredData.filter(item => item.status === "present").length;
-    const late = filteredData.filter(item => item.status === "late").length;
-    const absent = filteredData.filter(item => item.status === "absent").length;
+    const present = filteredData.filter(
+      (item) => item.status === "present"
+    ).length;
+    const late = filteredData.filter((item) => item.status === "late").length;
+    const absent = filteredData.filter(
+      (item) => item.status === "absent"
+    ).length;
 
     return { total, present, late, absent };
   };
@@ -232,15 +268,23 @@ export default function Reports() {
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      
+
       <main className="container mx-auto px-4 py-8">
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="text-3xl font-bold text-foreground">Laporan Absensi</h1>
-            <p className="text-muted-foreground">Laporan kehadiran karyawan PT Jasakula Purwa Luhur</p>
+            <h1 className="text-3xl font-bold text-foreground">
+              Laporan Absensi
+            </h1>
+            <p className="text-muted-foreground">
+              Laporan kehadiran karyawan PT Jasakula Purwa Luhur
+            </p>
           </div>
-          
-          <Button variant="corporate" onClick={exportToCSV} disabled={filteredData.length === 0}>
+
+          <Button
+            variant="corporate"
+            onClick={exportToCSV}
+            disabled={filteredData.length === 0}
+          >
             <Download className="w-4 h-4 mr-2" />
             Export CSV
           </Button>
@@ -250,37 +294,45 @@ export default function Reports() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium">Total Absensi</CardTitle>
+              <CardTitle className="text-sm font-medium">
+                Total Absensi
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{stats.total}</div>
             </CardContent>
           </Card>
-          
+
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-medium">Hadir</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-green-600">{stats.present}</div>
+              <div className="text-2xl font-bold text-green-600">
+                {stats.present}
+              </div>
             </CardContent>
           </Card>
-          
+
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-medium">Terlambat</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-yellow-600">{stats.late}</div>
+              <div className="text-2xl font-bold text-yellow-600">
+                {stats.late}
+              </div>
             </CardContent>
           </Card>
-          
+
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-medium">Tidak Hadir</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-red-600">{stats.absent}</div>
+              <div className="text-2xl font-bold text-red-600">
+                {stats.absent}
+              </div>
             </CardContent>
           </Card>
         </div>
@@ -304,7 +356,7 @@ export default function Reports() {
                   onChange={(e) => setStartDate(e.target.value)}
                 />
               </div>
-              
+
               <div>
                 <Label htmlFor="endDate">Tanggal Selesai</Label>
                 <Input
@@ -314,7 +366,7 @@ export default function Reports() {
                   onChange={(e) => setEndDate(e.target.value)}
                 />
               </div>
-              
+
               <div>
                 <Label htmlFor="department">Departemen</Label>
                 <select
@@ -324,12 +376,14 @@ export default function Reports() {
                   className="w-full p-2 border border-input rounded-md bg-background"
                 >
                   <option value="">Semua Departemen</option>
-                  {departments.map(dept => (
-                    <option key={dept} value={dept}>{dept}</option>
+                  {departments.map((dept) => (
+                    <option key={dept} value={dept}>
+                      {dept}
+                    </option>
                   ))}
                 </select>
               </div>
-              
+
               <div className="flex items-end">
                 <Button variant="outline" onClick={clearFilters}>
                   Reset Filter
@@ -347,7 +401,8 @@ export default function Reports() {
               Data Absensi
             </CardTitle>
             <CardDescription>
-              Menampilkan {filteredData.length} dari {attendanceData.length} data absensi
+              Menampilkan {filteredData.length} dari {attendanceData.length}{" "}
+              data absensi
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -376,26 +431,28 @@ export default function Reports() {
                     {filteredData.map((item) => (
                       <TableRow key={item.id}>
                         <TableCell>
-                          {format(new Date(item.attendance_date), "dd/MM/yyyy", { locale: id })}
+                          {format(
+                            new Date(item.attendance_date),
+                            "dd/MM/yyyy",
+                            { locale: id }
+                          )}
                         </TableCell>
-                        <TableCell className="font-medium">{item.employee_id}</TableCell>
+                        <TableCell className="font-medium">
+                          {item.employee_id}
+                        </TableCell>
                         <TableCell>{item.employee_name}</TableCell>
                         <TableCell>{item.employee_department}</TableCell>
                         <TableCell>
-                          {item.check_in_time 
+                          {item.check_in_time
                             ? format(new Date(item.check_in_time), "HH:mm:ss")
-                            : "-"
-                          }
+                            : "-"}
                         </TableCell>
                         <TableCell>
-                          {item.check_out_time 
+                          {item.check_out_time
                             ? format(new Date(item.check_out_time), "HH:mm:ss")
-                            : "-"
-                          }
+                            : "-"}
                         </TableCell>
-                        <TableCell>
-                          {getStatusBadge(item.status)}
-                        </TableCell>
+                        <TableCell>{getStatusBadge(item.status)}</TableCell>
                         <TableCell>{item.notes || "-"}</TableCell>
                       </TableRow>
                     ))}
@@ -406,7 +463,7 @@ export default function Reports() {
           </CardContent>
         </Card>
       </main>
-      
+
       <Footer />
     </div>
   );
